@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\ActiveUser;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\VerifiedUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,9 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
-            'verified_user' => \App\Http\Middleware\VerifiedUser::class,
-            'active_user' => \App\Http\Middleware\ActiveUser::class,
+            'role' => RoleMiddleware::class,
+            'verified_user' => VerifiedUser::class,
+            'active_user' => ActiveUser::class,
         ]);
 
         $middleware->redirectTo(
