@@ -5,23 +5,25 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // Root landing / dashboard redirect
 Route::get('/', function () {
-    if (auth()->check()) {
-        $role = auth()->user()->role;
+    if (Auth::check()) {
+        $role = Auth::user()->role;
         if ($role === 'Admin') {
             return redirect('/admin/dashboard');
         } elseif ($role === 'Moderator') {
             return redirect('/moderator/dashboard');
         }
+
         return redirect('/mahasiswa/dashboard');
     }
+
     return app(LandingController::class)->index();
 })->name('landing');
 
@@ -32,8 +34,8 @@ Route::get('/mata-kuliah', [LandingController::class, 'mataKuliah'])->name('publ
 Route::get('/testimoni', [LandingController::class, 'testimoni'])->name('public.testimoni');
 Route::get('/faq', [LandingController::class, 'faq'])->name('public.faq');
 
-use App\Http\Controllers\PublicLecturerController;
 use App\Http\Controllers\KebijakanController;
+use App\Http\Controllers\PublicLecturerController;
 
 Route::get('/dosen/{dosen:slug}', [PublicLecturerController::class, 'show'])->name('public.dosen.show');
 Route::get('/dosen', [PublicLecturerController::class, 'index'])->name('public.dosen.index');
@@ -47,7 +49,6 @@ Route::prefix('kebijakan')->name('kebijakan.')->group(function () {
     Route::get('/panduan-komunitas', [KebijakanController::class, 'komunitas'])->name('komunitas');
     Route::get('/lapor-penyalahgunaan', [KebijakanController::class, 'lapor'])->name('lapor');
 });
-
 
 // ==========================================
 // GUEST / AUTHENTICATION ROUTES
@@ -79,11 +80,11 @@ Route::middleware(['auth', 'active_user'])->group(function () {
 
     // Email Verification Notice & Actions
     Route::get('/email/verify', [VerificationController::class, 'showNotice'])->name('verification.notice');
-    
+
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');
-        
+
     Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
@@ -102,7 +103,7 @@ Route::middleware(['auth', 'active_user'])->group(function () {
     // ==========================================
     // ROLE SPECIFIC DASHBOARDS (Wildcard fallbacks for menus)
     // ==========================================
-    
+
     // UI Kit Demo
     Route::get('/ui-kit', function () {
         return view('ui-kit');
