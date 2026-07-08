@@ -111,20 +111,14 @@ Route::middleware(['auth', 'active_user'])->group(function () {
 
     // Admin Routes
     Route::middleware('role:Admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        });
+        Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('admin.dashboard');
         // Wildcard for sidebar items demonstration
-        Route::get('/{any}', function () {
-            return view('dashboard');
-        })->where('any', '.*');
+        Route::get('/{any}', [App\Http\Controllers\DashboardController::class, 'index'])->where('any', '.*');
     });
 
     // Mahasiswa Routes
     Route::middleware('role:Mahasiswa')->prefix('mahasiswa')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        });
+        Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('mahasiswa.dashboard');
 
         // Cari Dosen untuk mahasiswa
         Route::get('/dosen', [PublicLecturerController::class, 'mahasiswaIndex'])->name('mahasiswa.dosen.index');
@@ -148,19 +142,13 @@ Route::middleware(['auth', 'active_user'])->group(function () {
         Route::post('/semester-plan', [LandingController::class, 'mahasiswaSemesterPlanStore'])->name('mahasiswa.semester-plan.store');
 
         // Wildcard for sidebar items demonstration
-        Route::get('/{any}', function () {
-            return view('dashboard');
-        })->where('any', '.*');
+        Route::get('/{any}', [App\Http\Controllers\DashboardController::class, 'index'])->where('any', '.*');
     });
 
     // Moderator Routes
     Route::middleware('role:Moderator')->prefix('moderator')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        });
+        Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('moderator.dashboard');
         // Wildcard for sidebar items demonstration
-        Route::get('/{any}', function () {
-            return view('dashboard');
-        })->where('any', '.*');
+        Route::get('/{any}', [App\Http\Controllers\DashboardController::class, 'index'])->where('any', '.*');
     });
 });

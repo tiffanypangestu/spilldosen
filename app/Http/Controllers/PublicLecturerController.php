@@ -15,6 +15,7 @@ class PublicLecturerController extends Controller
     public function index(Request $request)
     {
         $data = $this->buildIndexData($request);
+
         return view('dosen.index', $data);
     }
 
@@ -24,6 +25,7 @@ class PublicLecturerController extends Controller
     public function mahasiswaIndex(Request $request)
     {
         $data = $this->buildIndexData($request);
+
         return view('mahasiswa.dosen.index', $data);
     }
 
@@ -58,21 +60,27 @@ class PublicLecturerController extends Controller
             $q = $request->q;
             $query->where(function ($w) use ($q) {
                 $w->where('nama', 'ilike', "%{$q}%")
-                  ->orWhere('bidang_keahlian', 'ilike', "%{$q}%")
-                  ->orWhere('gelar', 'ilike', "%{$q}%")
-                  ->orWhereHas('fakultas', function ($f) use ($q) {
-                      $f->where('nama', 'ilike', "%{$q}%");
-                  })
-                  ->orWhereHas('jurusan', function ($j) use ($q) {
-                      $j->where('nama', 'ilike', "%{$q}%");
-                  })
-                  ->orWhereHas('mataKuliahs', function ($m) use ($q) {
-                      $m->where('nama', 'ilike', "%{$q}%");
-                  });
+                    ->orWhere('bidang_keahlian', 'ilike', "%{$q}%")
+                    ->orWhere('gelar', 'ilike', "%{$q}%")
+                    ->orWhereHas('fakultas', function ($f) use ($q) {
+                        $f->where('nama', 'ilike', "%{$q}%");
+                    })
+                    ->orWhereHas('jurusan', function ($j) use ($q) {
+                        $j->where('nama', 'ilike', "%{$q}%");
+                    })
+                    ->orWhereHas('mataKuliahs', function ($m) use ($q) {
+                        $m->where('nama', 'ilike', "%{$q}%");
+                    });
             });
         }
 
         // Filters
+        if ($request->filled('universitas')) {
+            $query->whereHas('fakultas', function ($f) use ($request) {
+                $f->where('universitas', $request->universitas);
+            });
+        }
+
         if ($request->filled('fakultas_id')) {
             $query->where('fakultas_id', $request->fakultas_id);
         }
@@ -122,15 +130,31 @@ class PublicLecturerController extends Controller
         $lecturers = $query->paginate(12)->withQueryString();
 
         // Metadata for filters
-        $faculties = Fakultas::where('status', 'active')->orderBy('nama')->get();
+        $facultiesQuery = Fakultas::active()->jawa()->orderBy('nama');
+        if ($request->filled('universitas')) {
+            $facultiesQuery->where('universitas', $request->universitas);
+        }
+        $faculties = $facultiesQuery->get();
 
         // Filter departments by selected faculty if applicable
-        $departmentsQuery = Jurusan::where('status', 'active')->orderBy('nama');
+        $departmentsQuery = Jurusan::active()->orderBy('nama');
         if ($request->filled('fakultas_id')) {
             $departmentsQuery->where('fakultas_id', $request->fakultas_id);
+        } elseif ($request->filled('universitas')) {
+            $departmentsQuery->whereHas('fakultas', function ($f) use ($request) {
+                $f->where('universitas', $request->universitas);
+            });
         }
         $departments = $departmentsQuery->get();
 
-        return compact('lecturers', 'faculties', 'departments');
+        // Get list of Java universities for the filter dropdown
+        $universities = Fakultas::active()->jawa()
+            ->whereNotNull('universitas')
+            ->select('universitas')
+            ->distinct()
+            ->orderBy('universitas')
+            ->pluck('universitas');
+
+        return compact('lecturers', 'faculties', 'departments', 'universities');
     }
 }

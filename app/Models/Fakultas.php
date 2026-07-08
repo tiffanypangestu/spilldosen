@@ -32,6 +32,9 @@ class Fakultas extends Model
      */
     protected $fillable = [
         'nama',
+        'universitas',
+        'kota',
+        'pulau',
         'slug',
         'deskripsi',
         'logo',
@@ -76,5 +79,13 @@ class Fakultas extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Scope a query to only include fakultas from Java island universities.
+     */
+    public function scopeJawa($query)
+    {
+        return $query->where('pulau', 'Jawa');
     }
 }

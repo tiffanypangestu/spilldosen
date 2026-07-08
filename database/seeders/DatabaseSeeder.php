@@ -16,10 +16,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            FakultasSeeder::class,
-            JurusanSeeder::class,
-            MataKuliahSeeder::class,
-            DosenSeeder::class,
+            UniversitySeeder::class,
+            FacultySeeder::class,
+            DepartmentSeeder::class,
+            CourseSeeder::class,
+            LecturerSeeder::class,
             UserSeeder::class,
             BadgeSeeder::class,
             SettingSeeder::class,

@@ -103,9 +103,8 @@
         </nav>
 
         <div class="mb-8">
-            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Direktori Dosen Indonesia</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cari, filter, dan telusuri profil dosen
-                berdasarkan ulasan akademik mahasiswa.</p>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Direktori Dosen Universitas di Pulau Jawa</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cari, filter, dan telusuri profil dosen perguruan tinggi Jawa berdasarkan ulasan akademik mahasiswa.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -119,6 +118,21 @@
                     @if (request('sort'))
                         <input type="hidden" name="sort" value="{{ request('sort') }}">
                     @endif
+
+                    <!-- Universitas Filter -->
+                    <div
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Universitas</h3>
+                        <select name="universitas" onchange="this.form.submit()"
+                            class="w-full text-xs bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            <option value="">Semua Universitas</option>
+                            @foreach ($universities as $univ)
+                                <option value="{{ $univ }}"
+                                    {{ request('universitas') == $univ ? 'selected' : '' }}>{{ $univ }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
                     <!-- Fakultas Filter -->
                     <div
@@ -177,7 +191,7 @@
                     </div>
 
                     <!-- Reset Filters Button -->
-                    @if (request('fakultas_id') || request('jurusan_id') || request('rating') || request('q'))
+                    @if (request('universitas') || request('fakultas_id') || request('jurusan_id') || request('rating') || request('q'))
                         <a href="/dosen"
                             class="block w-full py-2.5 text-center text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
                             Bersihkan Filter
@@ -203,6 +217,9 @@
 
                     <!-- Search Input with Debounce -->
                     <form id="search-form" action="/dosen" method="GET" class="w-full md:max-w-md">
+                        @if (request('universitas'))
+                            <input type="hidden" name="universitas" value="{{ request('universitas') }}">
+                        @endif
                         @if (request('fakultas_id'))
                             <input type="hidden" name="fakultas_id" value="{{ request('fakultas_id') }}">
                         @endif
@@ -248,6 +265,9 @@
                         <form id="sort-form" action="/dosen" method="GET">
                             @if (request('q'))
                                 <input type="hidden" name="q" value="{{ request('q') }}">
+                            @endif
+                            @if (request('universitas'))
+                                <input type="hidden" name="universitas" value="{{ request('universitas') }}">
                             @endif
                             @if (request('fakultas_id'))
                                 <input type="hidden" name="fakultas_id" value="{{ request('fakultas_id') }}">
@@ -315,7 +335,7 @@
                             untuk kata kunci <em class="text-primary-600 font-semibold">"{{ request('q') }}"</em>
                         @endif
                     </span>
-                    @if (request('q') || request('fakultas_id') || request('jurusan_id') || request('rating'))
+                    @if (request('q') || request('universitas') || request('fakultas_id') || request('jurusan_id') || request('rating'))
                         <a href="/dosen"
                             class="text-red-500 hover:text-red-700 font-semibold flex items-center gap-1 transition-colors">
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"

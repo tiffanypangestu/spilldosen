@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Dosen;
 use App\Models\Diskusi;
+use App\Models\Fakultas;
 use App\Models\Jurusan;
 use App\Models\MataKuliah;
 use App\Models\Review;
@@ -43,6 +44,16 @@ class LandingController extends Controller
             ->take(3)
             ->get();
 
+        // Universities on Java island (grouped by university name)
+        $universitasJawa = Fakultas::active()
+            ->jawa()
+            ->whereNotNull('universitas')
+            ->select('universitas', 'kota', 'pulau')
+            ->selectRaw('COUNT(*) as fakultas_count')
+            ->groupBy('universitas', 'kota', 'pulau')
+            ->orderBy('universitas')
+            ->get();
+
         return view('landing', compact(
             'mahasiswaCount',
             'dosenCount',
@@ -50,7 +61,8 @@ class LandingController extends Controller
             'courseCount',
             'popularLecturers',
             'popularCourses',
-            'latestReviews'
+            'latestReviews',
+            'universitasJawa'
         ));
     }
 
@@ -82,7 +94,7 @@ class LandingController extends Controller
 
     public function mahasiswaMataKuliah(Request $request)
     {
-        $query = MataKuliah::with('jurusan')
+        $query = MataKuliah::with('jurusan.fakultas')
             ->withCount('reviews');
 
         if ($request->filled('q')) {
@@ -94,6 +106,12 @@ class LandingController extends Controller
                     ->orWhereHas('jurusan', function ($j) use ($q) {
                         $j->where('nama', 'ilike', "%{$q}%");
                     });
+            });
+        }
+
+        if ($request->filled('universitas')) {
+            $query->whereHas('jurusan.fakultas', function ($f) use ($request) {
+                $f->where('universitas', $request->universitas);
             });
         }
 
@@ -126,9 +144,23 @@ class LandingController extends Controller
         }
 
         $courses = $query->paginate(12)->withQueryString();
-        $jurusanOptions = Jurusan::where('status', 'active')->orderBy('nama')->get();
+        
+        $jurusanQuery = Jurusan::where('status', 'active')->orderBy('nama');
+        if ($request->filled('universitas')) {
+            $jurusanQuery->whereHas('fakultas', function ($f) use ($request) {
+                $f->where('universitas', $request->universitas);
+            });
+        }
+        $jurusanOptions = $jurusanQuery->get();
 
-        return view('mahasiswa.mata-kuliah.index', compact('courses', 'jurusanOptions'));
+        $universities = Fakultas::active()->jawa()
+            ->whereNotNull('universitas')
+            ->select('universitas')
+            ->distinct()
+            ->orderBy('universitas')
+            ->pluck('universitas');
+
+        return view('mahasiswa.mata-kuliah.index', compact('courses', 'jurusanOptions', 'universities'));
     }
 
     public function mahasiswaReview(Request $request)

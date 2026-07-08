@@ -28,7 +28,23 @@
 
                     <form action="{{ route('mahasiswa.mata-kuliah') }}" method="GET" class="mb-6 grid gap-3">
                         <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3">
-                            <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="grid gap-3 sm:grid-cols-3">
+                                <div>
+                                    <label
+                                        class="block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 mb-2">
+                                        Universitas
+                                    </label>
+                                    <select name="universitas" onchange="this.form.submit()"
+                                        class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Semua Universitas</option>
+                                        @foreach ($universities as $univ)
+                                            <option value="{{ $univ }}"
+                                                {{ request('universitas') == $univ ? 'selected' : '' }}>
+                                                {{ $univ }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
                                 <div>
                                     <label
                                         class="block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 mb-2">
@@ -82,7 +98,7 @@
                             </div>
                         </div>
 
-                        @if (request()->hasAny(['q', 'jurusan_id', 'semester']))
+                        @if (request()->hasAny(['q', 'universitas', 'jurusan_id', 'semester']))
                             <div class="mt-3 lg:mt-0">
                                 <a href="{{ route('mahasiswa.mata-kuliah') }}"
                                     class="inline-flex items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-100 px-4 py-3 text-sm font-semibold transition hover:bg-slate-100 dark:hover:bg-slate-700 w-full">
